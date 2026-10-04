@@ -36,9 +36,6 @@ server:
   servlet:
     context-path: "/api"
 
-sync:
-  interval: ${SYNC_INTERVAL:0 0 */4 * * *}
-
 services:
   anilist:
     key: ${ANILIST_CLIENT_KEY:}
