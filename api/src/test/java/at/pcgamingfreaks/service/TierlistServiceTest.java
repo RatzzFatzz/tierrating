@@ -71,6 +71,23 @@ class TierlistServiceTest {
 	}
 
 	@Test
+	void getTierlist_emptyTierlistReturnsDefaults() {
+		User user = new User();
+		user.getConnections().put(MediaSource.ANILIST, new MediaSourceConnection());
+		List<Tier> defaultTiers = List.of(new Tier("S", "#000000", 10.0, 10.0));
+		Tierlist tierlist = new Tierlist();
+		tierlist.setTiers(new ArrayList<>());
+
+		when(userRepository.findByUsername(any())).thenReturn(Optional.of(user));
+		when(tierlistRepository.findByUserAndServiceAndType(user, MediaSource.ANILIST, MediaType.ANIME)).thenReturn(Optional.of(tierlist));
+		when(defaultTierlistProvider.getDefaultTierlist(MediaSource.ANILIST, MediaType.ANIME)).thenReturn(defaultTiers);
+
+		List<TierDTO> result = underTest.getTierlist("test", MediaSource.ANILIST, MediaType.ANIME);
+
+		assertEquals(List.of(new TierDTO("S", "#000000", 10.0, 10.0)), result);
+	}
+
+	@Test
 	void getTierlist_userSpecific() {
 		User user = new User();
 		user.getConnections().put(MediaSource.ANILIST, new MediaSourceConnection());

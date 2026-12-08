@@ -14,3 +14,5 @@ export interface Tier {
 	adjustedScore: number;
 	color: string;
 }
+
+export type EditableTier = Tier & { id: string };

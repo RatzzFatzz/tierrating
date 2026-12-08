@@ -11,7 +11,6 @@ import { toast } from "sonner";
 import { useTiers } from "@/lib/services/tierlist-service";
 import { useScoreMutation, useTierlistEntries } from "@/lib/services/media-service";
 import { useAuth } from "@/contexts/auth-context";
-import { getDefaultTiers } from "@/lib/config/default-tiers";
 import { LoadingPage } from "@/components/loading-skeletons/loading-page";
 import { useSyncStatus } from "@/lib/services/sync-service";
 import { SyncStatusResponse } from "@/types/responses/sync-responses";
@@ -45,7 +44,7 @@ export default function TierList({
 		isValidating: entriesIsLoading,
 	} = useTierlistEntries(username, service, type, token!);
 	const isLoading = tiersIsLoading || entriesIsLoading;
-	const tiers = useMemo(() => (tiersData?.length ? tiersData : getDefaultTiers()), [tiersData]);
+	const tiers = useMemo(() => tiersData ?? [], [tiersData]);
 	const entries = useMemo(() => entriesData ?? [], [entriesData]);
 
 	const tiersByName = useMemo(() => groupBySingle(tiers, (tier) => tier.name), [tiers]);

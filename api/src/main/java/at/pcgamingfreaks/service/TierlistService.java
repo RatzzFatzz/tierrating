@@ -30,10 +30,19 @@ public class TierlistService {
 		User user = userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException(username));
 		if (!user.hasMediaSourceConnection(source)) throw new MediaSourceUnconfiguredException(source);
 
-		Optional<Tierlist> tierlist = tierlistRepository.findByUserAndServiceAndType(user, source, type);
-		List<Tier> tiers = tierlist.isPresent() ? tierlist.get().getTiers() : defaultTierlistProvider.getDefaultTierlist(source, type);
+		List<Tier> tiers = tierlistRepository.findByUserAndServiceAndType(user, source, type)
+				.map(Tierlist::getTiers)
+				.filter(customTiers -> !customTiers.isEmpty())
+				.orElseGet(() -> defaultTierlistProvider.getDefaultTierlist(source, type));
 
 		return tiers.stream()
+				.map(TierDtoMapper::map)
+				.sorted(Comparator.comparing(TierDTO::getScore).reversed())
+				.collect(Collectors.toList());
+	}
+
+	public List<TierDTO> getDefaultTierlist(MediaSource source, MediaType type) {
+		return defaultTierlistProvider.getDefaultTierlist(source, type).stream()
 				.map(TierDtoMapper::map)
 				.sorted(Comparator.comparing(TierDTO::getScore).reversed())
 				.collect(Collectors.toList());

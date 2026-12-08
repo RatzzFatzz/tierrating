@@ -1,9 +1,7 @@
 import { Button } from "@/components/ui/button";
-import TierConfigModal from "@/app/settings/_components/tier-config-modal";
-import React from "react";
 import Link from "next/link";
 import { ButtonGroup } from "@/components/ui/button-group";
-import { getServiceConfig } from "@/lib/config/third-party-services-config";
+import { Settings } from "lucide-react";
 
 export default function ThirdPartyConnectedButton({
 	service,
@@ -24,7 +22,11 @@ export default function ThirdPartyConnectedButton({
 				</Link>
 			</Button>
 
-			<TierConfigModal service={service} type={type} username={username} decimals={getServiceConfig(service)!.scoreDecimal} />
+			<Button variant="outline" asChild>
+				<Link href={`/settings/${service}/${type}`} aria-label={`Configure ${service} ${type} tiers`}>
+					<Settings />
+				</Link>
+			</Button>
 		</ButtonGroup>
 	);
 }

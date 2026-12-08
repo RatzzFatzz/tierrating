@@ -4,8 +4,7 @@ import { Palette, Plus, X } from "lucide-react";
 import { HexColorPicker } from "react-colorful";
 import { Input } from "@/components/ui/input";
 import * as React from "react";
-import { Tier } from "@/types/types";
-import { useAuth } from "@/contexts/auth-context";
+import { EditableTier } from "@/types/types";
 import { TierConfigTableSkeleton } from "@/components/loading-skeletons/tier-config-table-skeleton";
 
 // Default tier colors
@@ -19,21 +18,19 @@ const DEFAULT_COLORS = [
 	"#FF7FBF", // F - Pink
 ];
 
-export function TierConfigModalBody({
+export function TierConfigBody({
 	tiers,
 	setTiers,
 	decimals,
-	isValidating,
+	isLoading,
 	isMutating,
 }: {
-	tiers: Tier[];
-	setTiers: (tier: Tier[]) => void;
+	tiers: EditableTier[];
+	setTiers: (tier: EditableTier[]) => void;
 	decimals: string;
-	isValidating: boolean;
+	isLoading: boolean;
 	isMutating: boolean;
 }) {
-	const { token } = useAuth();
-
 	const addTier = () => {
 		if (!tiers) return;
 
@@ -56,7 +53,7 @@ export function TierConfigModalBody({
 		setTiers(tiers.filter((tier) => tier.id !== id));
 	};
 
-	const updateTier = (id: string, field: keyof Tier, value: string | number) => {
+	const updateTier = (id: string, field: keyof EditableTier, value: string | number) => {
 		const updatedTiers = tiers.map((tier) => {
 			if (tier.id === id) {
 				return { ...tier, [field]: value };
@@ -86,7 +83,7 @@ export function TierConfigModalBody({
 	const gridAlignment = "grid grid-cols-[60px_minmax(120px,1fr)_100px_120px_40px]";
 	return (
 		<div className="grid gap-2">
-			<div className="sm:max-w-fit max-w-[calc(100vw-5rem)] overflow-x-auto grid gap-2">
+			<div className="w-full min-w-0 overflow-x-auto grid gap-2">
 				<div className={`${gridAlignment} gap-4 items-center font-medium text-sm`}>
 					<div>Color</div>
 					<div>Tier Name</div>
@@ -94,8 +91,8 @@ export function TierConfigModalBody({
 					<div>Adjusted Score</div>
 					<div></div>
 				</div>
-				<div className="max-h-[41vh] overflow-y-auto">
-					{isValidating ? (
+				<div className="max-h-[60vh] overflow-y-auto">
+					{isLoading ? (
 						<TierConfigTableSkeleton />
 					) : (
 						tiers &&
@@ -104,7 +101,11 @@ export function TierConfigModalBody({
 								<div>
 									<Popover>
 										<PopoverTrigger asChild>
-											<Button variant="outline" className="h-9 w-full p-1 flex justify-between items-center">
+											<Button
+												variant="outline"
+												className="h-9 w-full p-1 flex justify-between items-center"
+												disabled={isMutating}
+											>
 												<div className="h-6 w-6 rounded-sm" style={{ backgroundColor: tier.color }} />
 												<Palette className="h-4 w-4" />
 											</Button>
@@ -139,6 +140,7 @@ export function TierConfigModalBody({
 									value={tier.name}
 									onChange={(e) => updateTier(tier.id, "name", e.target.value)}
 									placeholder="Tier name"
+									disabled={isMutating}
 								/>
 								<Input
 									type="number"
@@ -148,6 +150,7 @@ export function TierConfigModalBody({
 									max="10"
 									min="0"
 									placeholder="Score"
+									disabled={isMutating}
 								/>
 								<Input
 									type="number"
@@ -157,12 +160,13 @@ export function TierConfigModalBody({
 									max="10"
 									min="0"
 									placeholder="Adjusted Score"
+									disabled={isMutating}
 								/>
 								<Button
 									variant="ghost"
 									size="icon"
 									onClick={() => removeTier(tier.id)}
-									disabled={tiers.length <= 1}
+									disabled={tiers.length <= 1 || isMutating}
 									className="w-9 hover:bg-red-100 dark:hover:bg-red-800/30 transition-colors"
 								>
 									<X className="h-4 w-4" />
