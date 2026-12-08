@@ -11,6 +11,8 @@ CREATE TABLE users
     CONSTRAINT pk_users PRIMARY KEY (id)
 );
 
+CREATE SEQUENCE IF NOT EXISTS users_seq START WITH 1 INCREMENT BY 50;
+
 ALTER TABLE users
     ADD CONSTRAINT uc_users_email UNIQUE (email);
 
@@ -31,6 +33,8 @@ CREATE TABLE sync_jobs
     CONSTRAINT pk_sync_jobs PRIMARY KEY (id)
 );
 
+CREATE SEQUENCE IF NOT EXISTS sync_jobs_seq START WITH 1 INCREMENT BY 50;
+
 ALTER TABLE sync_jobs
     ADD CONSTRAINT FK_SYNC_JOBS_ON_USER FOREIGN KEY (user_id) REFERENCES users (id);
 
@@ -50,6 +54,8 @@ CREATE TABLE tierlists
     updated_at TIMESTAMP WITHOUT TIME ZONE NOT NULL,
     CONSTRAINT pk_tierlists PRIMARY KEY (id)
 );
+
+CREATE SEQUENCE IF NOT EXISTS tierlists_seq START WITH 1 INCREMENT BY 50;
 
 CREATE TABLE tiers
 (
@@ -103,6 +109,8 @@ CREATE TABLE media_source_connections
     CONSTRAINT pk_media_source_connections PRIMARY KEY (id)
 );
 
+CREATE SEQUENCE IF NOT EXISTS media_source_connections_seq START WITH 1 INCREMENT BY 50;
+
 ALTER TABLE media_source_connections
     ADD CONSTRAINT uc_media_source_connections_third_party_user_id_source UNIQUE (third_party_user_id, source);
 
@@ -130,6 +138,8 @@ CREATE TABLE media_type_settings
     updated_at    TIMESTAMP(6) WITHOUT TIME ZONE NOT NULL,
     CONSTRAINT pk_media_type_settings PRIMARY KEY (id)
 );
+
+CREATE SEQUENCE IF NOT EXISTS media_type_settings_seq START WITH 1 INCREMENT BY 50;
 
 ALTER TABLE media_type_settings
     ADD CONSTRAINT FK_MEDIA_TYPE_SETTINGS_ON_CONNECTION FOREIGN KEY (connection_id) REFERENCES media_source_connections (id);
@@ -191,6 +201,8 @@ CREATE TABLE user_media_entry_states
     updated_at TIMESTAMP WITHOUT TIME ZONE NOT NULL,
     CONSTRAINT pk_user_media_entry_states PRIMARY KEY (id)
 );
+
+CREATE SEQUENCE IF NOT EXISTS user_media_entry_states_seq START WITH 1 INCREMENT BY 50;
 
 ALTER TABLE user_media_entry_states
     ADD CONSTRAINT uc_user_media_entry_states_user_id_source_entry_id UNIQUE (user_id, source, entry_id);
