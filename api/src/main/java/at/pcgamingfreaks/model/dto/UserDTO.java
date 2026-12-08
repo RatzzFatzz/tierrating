@@ -14,5 +14,5 @@ public class UserDTO {
 	private String username;
 	private String bio;
 
-	private Set<MediaSource> connectedServices;
+	private Set<MediaSource> connectedMediaSources;
 }

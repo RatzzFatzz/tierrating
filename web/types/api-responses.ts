@@ -12,9 +12,9 @@ export interface UserResponse {
 	id: number;
 	username: string;
 	bio: string;
-	connectedServices: string[];
+	connectedMediaSources: string[];
 }
 
-export interface ThirdPartyInfoResponse {
+export interface MediaSourceInfoResponse {
 	clientId: string;
 }

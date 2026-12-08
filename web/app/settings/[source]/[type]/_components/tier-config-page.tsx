@@ -18,12 +18,12 @@ const toEditableTiers = (tiers: Tier[]): EditableTier[] =>
 export default function TierConfigPage({
 	source,
 	type,
-	serviceName,
+	sourceName,
 	typeName,
 }: {
 	source: string;
 	type: string;
-	serviceName: string;
+	sourceName: string;
 	typeName: string;
 }) {
 	const { user, token } = useAuth();
@@ -62,7 +62,7 @@ export default function TierConfigPage({
 			<header className="mb-6">
 				<h1 className="text-3xl font-bold">Configure tier list</h1>
 				<p className="mt-1 text-sm text-muted-foreground">
-					{serviceName} · {typeName}
+					{sourceName} · {typeName}
 				</p>
 				<p className="mt-3">
 					Configure which <i>score</i> should be assigned to which tier. When dropping an item into a new tier their score will be set to{" "}

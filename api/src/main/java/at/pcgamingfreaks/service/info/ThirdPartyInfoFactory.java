@@ -18,10 +18,10 @@ public class ThirdPartyInfoFactory {
 				.collect(Collectors.toMap(ThirdPartyInfoService::getService, provider -> provider));
 	}
 
-	public ThirdPartyInfoService getProvider(MediaSource service) {
-		ThirdPartyInfoService provider = providers.get(service);
+	public ThirdPartyInfoService getProvider(MediaSource source) {
+		ThirdPartyInfoService provider = providers.get(source);
 		if (provider == null) {
-			throw new IllegalArgumentException("Third party service not found: " + service);
+			throw new IllegalArgumentException("Media source not found: " + source);
 		}
 		return provider;
 	}

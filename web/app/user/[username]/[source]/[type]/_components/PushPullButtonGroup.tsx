@@ -8,16 +8,16 @@ import { ButtonGroup } from "@/components/ui/button-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 
-export default function PushPullButtonGroup({ service, type }: { service: string; type: string }) {
+export default function PushPullButtonGroup({ source, type }: { source: string; type: string }) {
 	const { token } = useAuth();
 
-	const { trigger: enqueueSync, error: enqueueError, isMutating: isEnqueuing } = useEnqueueSync(service, type, token!);
+	const { trigger: enqueueSync, error: enqueueError, isMutating: isEnqueuing } = useEnqueueSync(source, type, token!);
 	const {
 		data: syncStatus,
 		error: statusError,
 		mutate: updateSyncStatus,
 		isValidating: statusIsValidating,
-	} = useSyncStatus(service, type, { refreshInterval: (latest: SyncStatusResponse) => (latest?.current ? 1000 : 0) }, token!);
+	} = useSyncStatus(source, type, { refreshInterval: (latest: SyncStatusResponse) => (latest?.current ? 1000 : 0) }, token!);
 
 	const isSyncInProgress = isEnqueuing || statusIsValidating || syncStatus?.current != null;
 	const isPullRunning = isSyncInProgress && syncStatus?.current?.type == "PULL";
@@ -46,7 +46,7 @@ export default function PushPullButtonGroup({ service, type }: { service: string
 						{pushText}
 					</Button>
 				</TooltipTrigger>
-				<TooltipContent>Pushing data to third-party service overwriting external scores.</TooltipContent>
+				<TooltipContent>Pushing data to the media source overwrites external scores.</TooltipContent>
 			</Tooltip>
 
 			<Tooltip>
@@ -56,7 +56,7 @@ export default function PushPullButtonGroup({ service, type }: { service: string
 						{pullText}
 					</Button>
 				</TooltipTrigger>
-				<TooltipContent>Pulling data from third-party service adding new entries and overwriting local scores.</TooltipContent>
+				<TooltipContent>Pulling data from the media source adds new entries and overwrites local scores.</TooltipContent>
 			</Tooltip>
 		</ButtonGroup>
 	);

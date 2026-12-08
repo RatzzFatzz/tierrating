@@ -24,9 +24,9 @@ public class TierlistController {
 	/**
 	 * @return list of tier grades sorted by score
 	 */
-	@GetMapping("{username}/{service}/{type}")
-	public ResponseEntity<List<TierDTO>> getTierlist(@PathVariable String username, @PathVariable MediaSource service, @PathVariable MediaType type) {
-		return ResponseEntity.ok(tierlistService.getTierlist(username, service, type));
+	@GetMapping("{username}/{source}/{type}")
+	public ResponseEntity<List<TierDTO>> getTierlist(@PathVariable String username, @PathVariable MediaSource source, @PathVariable MediaType type) {
+		return ResponseEntity.ok(tierlistService.getTierlist(username, source, type));
 	}
 
 	@GetMapping("{source}/{type}/defaults")

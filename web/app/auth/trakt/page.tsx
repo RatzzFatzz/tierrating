@@ -8,7 +8,7 @@ export default function AuthTrakt() {
 		<ProtectedRoute>
 			<Suspense>
 				<Oauth
-					service={"trakt"}
+					source={"trakt"}
 					authUrl={`https://api.trakt.tv/oauth/authorize?response_type=code&client_id=${CLIENT_ID_PLACEHOLDER}&redirect_uri=${REDIRECT_URL_PLACEHOLDER}/auth/trakt`}
 				></Oauth>
 			</Suspense>

@@ -12,8 +12,8 @@ public enum MediaSource {
 
 	@JsonCreator(mode = JsonCreator.Mode.DELEGATING)
 	public static MediaSource from(String text) {
-		for (MediaSource service : MediaSource.values()) {
-			if (service.name().equalsIgnoreCase(text)) return service;
+		for (MediaSource source : MediaSource.values()) {
+			if (source.name().equalsIgnoreCase(text)) return source;
 		}
 		throw new IllegalArgumentException();
 	}

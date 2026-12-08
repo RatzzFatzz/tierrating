@@ -8,11 +8,11 @@ import { LoadingPage } from "@/components/loading-skeletons/loading-page";
 import { useOpenId } from "@/lib/services/auth-service";
 import { toast } from "sonner";
 
-export default function OpenIdAuth({ service, openidUrl, returnToUrl }: { service: string; openidUrl: string; returnToUrl: string }) {
+export default function OpenIdAuth({ source, openidUrl, returnToUrl }: { source: string; openidUrl: string; returnToUrl: string }) {
 	const { user, token, logout } = useAuth();
 	const searchParams = useSearchParams();
 
-	const { trigger: authorizeOpenId } = useOpenId(user!, service, token!);
+	const { trigger: authorizeOpenId } = useOpenId(user!, source, token!);
 
 	const router = useRouter();
 

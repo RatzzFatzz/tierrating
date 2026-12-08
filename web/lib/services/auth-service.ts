@@ -4,12 +4,12 @@ import useSWRMutation from "swr/mutation";
 import { ApiRequestError } from "@/types/api-request-error";
 import { apiClient } from "@/lib/api-client";
 
-export function useOauth(username: string, service: string, token: string) {
-	return useApiMutation<void, { code: string }>(`/auth/oauth/${service}/${username}`, { token });
+export function useOauth(username: string, source: string, token: string) {
+	return useApiMutation<void, { code: string }>(`/auth/oauth/${source}/${username}`, { token });
 }
 
-export function useOpenId(username: string, service: string, token: string) {
-	return useApiMutation<void, { params: Record<string, string> }>(`/auth/openid/${service}/${username}`, { token });
+export function useOpenId(username: string, source: string, token: string) {
+	return useApiMutation<void, { params: Record<string, string> }>(`/auth/openid/${source}/${username}`, { token });
 }
 
 export function useRefreshToken() {

@@ -51,27 +51,27 @@ public class AuthController {
 		authService.deleteAccount(username);
 	}
 
-	@PostMapping("/oauth/{service}/{username}")
+	@PostMapping("/oauth/{source}/{username}")
 	@PreAuthorize("authentication.principal.username == #username")
 	@Validated
 	public void authThirdPartyOAuthAccount(
-			@PathVariable MediaSource service,
+			@PathVariable MediaSource source,
 			@PathVariable String username,
 			@RequestBody ThirdPartyOAuthRequestDTO request
 	) {
-		log.info("Auth request for {} from {}", service, username);
-		thirdPartyAuthenticatorFactory.getOauthProvider(service).auth(username, request);
+		log.info("Auth request for {} from {}", source, username);
+		thirdPartyAuthenticatorFactory.getOauthProvider(source).auth(username, request);
 	}
 
-	@PostMapping("/openid/{service}/{username}")
+	@PostMapping("/openid/{source}/{username}")
 	@PreAuthorize("authentication.principal.username == #username")
 	@Validated
 	public void authThirdPartyOpenIdAccount(
-			@PathVariable MediaSource service,
+			@PathVariable MediaSource source,
 			@PathVariable String username,
 			@RequestBody ThirdPartyOpenIdAuthRequestDTO request
 	) {
-		log.info("Auth request for {} from {}", service, username);
-		thirdPartyAuthenticatorFactory.getOpenIdProvider(service).auth(username, request);
+		log.info("Auth request for {} from {}", source, username);
+		thirdPartyAuthenticatorFactory.getOpenIdProvider(source).auth(username, request);
 	}
 }

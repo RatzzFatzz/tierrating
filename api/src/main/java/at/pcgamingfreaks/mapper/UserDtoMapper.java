@@ -10,7 +10,7 @@ public class UserDtoMapper {
 		dto.setId(user.getId());
 		dto.setUsername(user.getUsername());
 		dto.setBio(user.getBio() == null ? "" : user.getBio());
-		dto.setConnectedServices(user.getConnections().keySet());
+		dto.setConnectedMediaSources(user.getConnections().keySet());
 		return dto;
 	}
 }

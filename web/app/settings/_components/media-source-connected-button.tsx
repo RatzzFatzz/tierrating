@@ -3,13 +3,13 @@ import Link from "next/link";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { Settings } from "lucide-react";
 
-export default function ThirdPartyConnectedButton({
-	service,
+export default function MediaSourceConnectedButton({
+	source,
 	type,
 	title,
 	username,
 }: {
-	service: string;
+	source: string;
 	type: string;
 	title: string;
 	username: string;
@@ -17,13 +17,13 @@ export default function ThirdPartyConnectedButton({
 	return (
 		<ButtonGroup className={"w-full flex"}>
 			<Button variant="outline" className={"grow"}>
-				<Link href={`/user/${username}/${service}/${type}`} className="w-full">
+				<Link href={`/user/${username}/${source}/${type}`} className="w-full">
 					<div className="text-center">{title}</div>
 				</Link>
 			</Button>
 
 			<Button variant="outline" asChild>
-				<Link href={`/settings/${service}/${type}`} aria-label={`Configure ${service} ${type} tiers`}>
+				<Link href={`/settings/${source}/${type}`} aria-label={`Configure ${source} ${type} tiers`}>
 					<Settings />
 				</Link>
 			</Button>

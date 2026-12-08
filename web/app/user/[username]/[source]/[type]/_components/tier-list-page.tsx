@@ -1,6 +1,6 @@
 "use client";
 
-import TierList from "@/app/user/[username]/[service]/[type]/_components/tier-list";
+import TierList from "@/app/user/[username]/[source]/[type]/_components/tier-list";
 import TmdbDisclaimer from "@/components/disclaimer/tmdb-disclaimer";
 import { useState } from "react";
 import { Toggle } from "@/components/ui/toggle";
@@ -8,17 +8,17 @@ import { ArrowLeftFromLine, ArrowRightFromLine } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { useAuth } from "@/contexts/auth-context";
-import PushPullButtonGroup from "@/app/user/[username]/[service]/[type]/_components/PushPullButtonGroup";
+import PushPullButtonGroup from "@/app/user/[username]/[source]/[type]/_components/PushPullButtonGroup";
 
 export default function TierListPage({
 	title,
 	username,
-	service,
+	source,
 	type,
 }: {
 	title: string;
 	username: string;
-	service: string;
+	source: string;
 	type: string;
 }) {
 	const { user, token } = useAuth();
@@ -33,7 +33,7 @@ export default function TierListPage({
 				<div className={"w-full flex justify-end items-end pb-2"}>
 					<ButtonGroup>
 						{modificationEnabled && (
-							<PushPullButtonGroup service={service} type={type} />
+							<PushPullButtonGroup source={source} type={type} />
 						)}
 						<ButtonGroup>
 							<Toggle variant="outline" aria-label={"Toggle full width"} onPressedChange={() => setIsFullWidth(!isFullWidth)}>
@@ -48,12 +48,12 @@ export default function TierListPage({
 			<div className={cn("m-auto transition-all duration-400 ease-in-out", isFullWidth ? "w-full" : "2xl:w-[1514px]")}>
 				<TierList
 					username={username}
-					service={service}
+					source={source}
 					type={type}
 					modificationEnabled={modificationEnabled}
 				/>
 			</div>
-			{service.startsWith("trakt") && <TmdbDisclaimer />}
+			{source.startsWith("trakt") && <TmdbDisclaimer />}
 		</div>
 	);
 }

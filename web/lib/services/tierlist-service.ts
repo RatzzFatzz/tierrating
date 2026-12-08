@@ -1,8 +1,8 @@
 import { Tier } from "@/types/types";
 import { useApi, useApiMutation } from "@/lib/use-api";
 
-export function useTiers(username: string, service: string, type: string, token?: string) {
-	return useApi<Tier[]>(`/tierlist/${username}/${service}/${type}`, { token });
+export function useTiers(username: string, source: string, type: string, token?: string) {
+	return useApi<Tier[]>(`/tierlist/${username}/${source}/${type}`, { token });
 }
 
 export function useDefaultTiers(source: string, type: string, token?: string) {

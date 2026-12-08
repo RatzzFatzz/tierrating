@@ -22,18 +22,18 @@ public class ThirdPartyAuthenticatorFactory {
 				.collect(Collectors.toMap(ThirdPartyOpenIdAuthenticatorService::getMediaSource, provider -> provider));
 	}
 
-	public ThirdPartyOAuthAuthenticatorService getOauthProvider(MediaSource service) {
-		ThirdPartyOAuthAuthenticatorService provider = oauthProviders.get(service);
+	public ThirdPartyOAuthAuthenticatorService getOauthProvider(MediaSource source) {
+		ThirdPartyOAuthAuthenticatorService provider = oauthProviders.get(source);
 		if (provider == null) {
-			throw new IllegalArgumentException("Third party service not found: " + service);
+			throw new IllegalArgumentException("Media source not found: " + source);
 		}
 		return provider;
 	}
 
-	public ThirdPartyOpenIdAuthenticatorService getOpenIdProvider(MediaSource service) {
-		ThirdPartyOpenIdAuthenticatorService provider = openIdProviders.get(service);
+	public ThirdPartyOpenIdAuthenticatorService getOpenIdProvider(MediaSource source) {
+		ThirdPartyOpenIdAuthenticatorService provider = openIdProviders.get(source);
 		if (provider == null) {
-			throw new IllegalArgumentException("Third party service not found: " + service);
+			throw new IllegalArgumentException("Media source not found: " + source);
 		}
 		return provider;
 	}

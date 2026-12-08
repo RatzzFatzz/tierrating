@@ -6,7 +6,7 @@ import { useParams } from "next/navigation";
 import { LoadingPage } from "@/components/loading-skeletons/loading-page";
 import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { TierlistLink } from "@/app/user/[username]/[service]/_components/tierlist-link";
+import { TierlistLink } from "@/app/user/[username]/[source]/_components/tierlist-link";
 import { useUser } from "@/lib/services/user-service";
 
 export default function Profile() {
@@ -48,41 +48,41 @@ export default function Profile() {
 				</CardHeader>
 
 				<CardContent className="space-y-4">
-					{userData.connectedServices.length == 0 && user && user === username && (
+					{userData.connectedMediaSources.length == 0 && user && user === username && (
 						<div>
-							You have no third-party services connected yet. Go to{" "}
+							You have no media sources connected yet. Go to{" "}
 							<a className={"font-bold"} href={"/settings"}>
 								settings
 							</a>{" "}
 							and configure them.
 						</div>
 					)}
-					{userData.connectedServices.length == 0 && (!user || user !== username) && (
-						<div>This user does not have any services configured yet.</div>
+					{userData.connectedMediaSources.length == 0 && (!user || user !== username) && (
+						<div>This user does not have any media sources configured yet.</div>
 					)}
 					<div className="grid columns-1 gap-4">
-						{userData.connectedServices.includes("ANILIST") && (
-							<TierlistLink service={"anilist"} type={"anime"} title={"Anime"} username={userData.username} />
+						{userData.connectedMediaSources.includes("ANILIST") && (
+							<TierlistLink source={"anilist"} type={"anime"} title={"Anime"} username={userData.username} />
 						)}
-						{userData.connectedServices.includes("ANILIST") && (
-							<TierlistLink service={"anilist"} type={"manga"} title={"Manga"} username={userData.username} />
+						{userData.connectedMediaSources.includes("ANILIST") && (
+							<TierlistLink source={"anilist"} type={"manga"} title={"Manga"} username={userData.username} />
 						)}
-						{userData.connectedServices.includes("TRAKT") && (
-							<TierlistLink service={"trakt"} type={"movies"} title={"Movies"} username={userData.username} />
+						{userData.connectedMediaSources.includes("TRAKT") && (
+							<TierlistLink source={"trakt"} type={"movies"} title={"Movies"} username={userData.username} />
 						)}
-						{userData.connectedServices.includes("TRAKT") && (
-							<TierlistLink service={"trakt"} type={"tv-shows"} title={"TV Shows"} username={userData.username} />
+						{userData.connectedMediaSources.includes("TRAKT") && (
+							<TierlistLink source={"trakt"} type={"tv-shows"} title={"TV Shows"} username={userData.username} />
 						)}
-						{userData.connectedServices.includes("TRAKT") && (
+						{userData.connectedMediaSources.includes("TRAKT") && (
 							<TierlistLink
-								service={"trakt"}
+								source={"trakt"}
 								type={"tv-show-seasons"}
 								title={"TV Shows - Seasons"}
 								username={userData.username}
 							/>
 						)}
-						{userData.connectedServices.includes("STEAM") && (
-							<TierlistLink service={"steam"} type={"games"} title={"Games"} username={userData.username} />
+						{userData.connectedMediaSources.includes("STEAM") && (
+							<TierlistLink source={"steam"} type={"games"} title={"Games"} username={userData.username} />
 						)}
 					</div>
 				</CardContent>

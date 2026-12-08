@@ -28,12 +28,12 @@ public class UserController {
 				.orElseGet(() -> ResponseEntity.notFound().build());
 	}
 
-	@DeleteMapping("{username}/remove/{service}")
+	@DeleteMapping("{username}/remove/{source}")
 	@PreAuthorize("authentication.principal.username == #username")
-	public void removeThirdPartyService(@PathVariable String username, @PathVariable MediaSource service) {
+	public void removeMediaSource(@PathVariable String username, @PathVariable MediaSource source) {
 		User user = userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException(username));
-		mediaSourceConnectionRepository.deleteById(user.getConnections().get(service).getId());
-		user.getConnections().put(service, null);
+		mediaSourceConnectionRepository.deleteById(user.getConnections().get(source).getId());
+		user.getConnections().put(source, null);
 		userRepository.save(user);
 	}
 

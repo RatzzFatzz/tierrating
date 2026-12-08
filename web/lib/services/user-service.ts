@@ -17,10 +17,10 @@ export function useSignup() {
 	return useApiMutation<SignupResponse, SignupRequest>(`/auth/signup`);
 }
 
-export function useRemoveThirdPartyService(username: string, token: string) {
+export function useRemoveMediaSource(username: string, token: string) {
 	// direct usage of useSWRMutation to allow the usage of a dynamic url
-	return useSWRMutation<void, ApiRequestError, string, { service: string }>(`/user/${username}/remove`, async (url, { arg }) => {
-		return apiClient<void>(`${url}/${arg.service}`, {
+	return useSWRMutation<void, ApiRequestError, string, { source: string }>(`/user/${username}/remove`, async (url, { arg }) => {
+		return apiClient<void>(`${url}/${arg.source}`, {
 			method: "DELETE",
 			token,
 		});

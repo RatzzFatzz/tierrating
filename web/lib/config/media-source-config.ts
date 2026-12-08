@@ -1,17 +1,17 @@
-export interface ThirdPartyServiceConfig {
+export interface MediaSourceConfig {
 	id: string;
 	name: string;
-	types: ThirdPartyServiceTypeConfig[];
+	types: MediaSourceTypeConfig[];
 }
 
-interface ThirdPartyServiceTypeConfig {
+export interface MediaSourceTypeConfig {
 	id: string;
 	name: string;
 }
 
-export type ThirdPartyService = "ANILIST" | "TRAKT" | "STEAM";
+export type MediaSource = "ANILIST" | "TRAKT" | "STEAM";
 
-export const THIRD_PARTY_SERVICE_CONFIG: Record<ThirdPartyService, ThirdPartyServiceConfig> = {
+export const MEDIA_SOURCE_CONFIG: Record<MediaSource, MediaSourceConfig> = {
 	ANILIST: {
 		id: "anilist",
 		name: "AniList",
@@ -36,7 +36,7 @@ export const THIRD_PARTY_SERVICE_CONFIG: Record<ThirdPartyService, ThirdPartySer
 	},
 } as const;
 
-export function getServiceConfig(key: string): ThirdPartyServiceConfig | undefined {
-	const upperKey = key.toUpperCase() as ThirdPartyService;
-	return THIRD_PARTY_SERVICE_CONFIG[upperKey] ?? undefined;
+export function getMediaSourceConfig(key: string): MediaSourceConfig | undefined {
+	const upperKey = key.toUpperCase() as MediaSource;
+	return MEDIA_SOURCE_CONFIG[upperKey] ?? undefined;
 }

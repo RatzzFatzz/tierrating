@@ -8,7 +8,7 @@ export default function AuthSteam() {
 		<ProtectedRoute>
 			<Suspense>
 				<OpenIdAuth
-					service={"steam"}
+					source={"steam"}
 					openidUrl={"https://steamcommunity.com/openid/login"}
 					returnToUrl={`${REDIRECT_URL_PLACEHOLDER}/auth/steam`}
 				></OpenIdAuth>

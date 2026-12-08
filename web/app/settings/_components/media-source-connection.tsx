@@ -5,21 +5,21 @@ import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
 
 import Image from "next/image";
-import ThirdPartyConnectedButton from "@/app/settings/_components/third-party-connected-button";
+import MediaSourceConnectedButton from "@/app/settings/_components/media-source-connected-button";
 
-export default function ThirdPartyConnection({
-	service,
+export default function MediaSourceConnection({
+	source,
 	types,
 	removeConnection,
-	isRemovingService,
+	isRemovingMediaSource,
 	username,
 	token,
 	logout,
 }: {
-	service: { id: string; title: string };
+	source: { id: string; title: string };
 	types: { id: string; title: string }[];
-	removeConnection: (service: string) => void;
-	isRemovingService: boolean;
+	removeConnection: (source: string) => void;
+	isRemovingMediaSource: boolean;
 	username: string;
 	token: string | null;
 	logout: () => void;
@@ -29,19 +29,19 @@ export default function ThirdPartyConnection({
 			<CardHeader className={"h-9 px-4"}>
 				<div className={"w-full flex gap-2 items-center"}>
 					<div className="relative size-7">
-						<Image src={`/icons/${service.id}.svg`} alt={`${service.id} icon`} fill={true} />
+						<Image src={`/icons/${source.id}.svg`} alt={`${source.id} icon`} fill={true} />
 					</div>
-					<div className={"w-full font-bold content-center"}>{service.title}</div>
-					<Button type={"submit"} variant={"ghost"} onClick={() => removeConnection(service.id)} disabled={isRemovingService}>
+					<div className={"w-full font-bold content-center"}>{source.title}</div>
+					<Button type={"submit"} variant={"ghost"} onClick={() => removeConnection(source.id)} disabled={isRemovingMediaSource}>
 						<X></X>
 					</Button>
 				</div>
 			</CardHeader>
 			<CardContent className={"grid gap-1"}>
 				{types.map((entry) => (
-					<ThirdPartyConnectedButton
-						key={service.id + "." + entry.id}
-						service={service.id}
+					<MediaSourceConnectedButton
+						key={source.id + "." + entry.id}
+						source={source.id}
 						type={entry.id}
 						title={entry.title}
 						username={username}

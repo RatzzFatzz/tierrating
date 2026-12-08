@@ -3,10 +3,10 @@
 import React, { startTransition, useEffect, useMemo, useState } from "react";
 import { Tier, TierlistEntry } from "@/types/types";
 import { TierlistEntrySkeleton } from "@/components/loading-skeletons/tier-container-skeleton";
-import { TierlistEntryCard, TierlistEntryDraggable } from "@/app/user/[username]/[service]/[type]/_components/tierlist-entry-draggable";
+import { TierlistEntryCard, TierlistEntryDraggable } from "@/app/user/[username]/[source]/[type]/_components/tierlist-entry-draggable";
 import { DragDropProvider, DragOverlay } from "@dnd-kit/react";
 import { assignTiersAndGroupEntriesByTier, groupBySingle, sortByName } from "@/lib/mapper/tier-mapper";
-import TierContainerDroppable from "@/app/user/[username]/[service]/[type]/_components/tier-container-droppable";
+import TierContainerDroppable from "@/app/user/[username]/[source]/[type]/_components/tier-container-droppable";
 import { toast } from "sonner";
 import { useTiers } from "@/lib/services/tierlist-service";
 import { useScoreMutation, useTierlistEntries } from "@/lib/services/media-service";
@@ -17,12 +17,12 @@ import { SyncStatusResponse } from "@/types/responses/sync-responses";
 
 export default function TierList({
 	username,
-	service,
+	source,
 	type,
 	modificationEnabled,
 }: {
 	username: string;
-	service: string;
+	source: string;
 	type: string;
 	modificationEnabled: boolean;
 }) {
@@ -33,16 +33,16 @@ export default function TierList({
 		error: statusError,
 		mutate: updateSyncStatus,
 		isValidating: statusIsValidating,
-	} = useSyncStatus(service, type, { refreshInterval: (latest: SyncStatusResponse) => (latest?.current ? 1000 : 0) }, token!);
+	} = useSyncStatus(source, type, { refreshInterval: (latest: SyncStatusResponse) => (latest?.current ? 1000 : 0) }, token!);
 
-	const { trigger: pushEntryUpdate, error, isMutating } = useScoreMutation(username, service, type, token!);
-	const { data: tiersData, error: tiersError, isValidating: tiersIsLoading } = useTiers(username, service, type, token!);
+	const { trigger: pushEntryUpdate, error, isMutating } = useScoreMutation(username, source, type, token!);
+	const { data: tiersData, error: tiersError, isValidating: tiersIsLoading } = useTiers(username, source, type, token!);
 	const {
 		data: entriesData,
 		error: entriesError,
 		mutate: entriesMutate,
 		isValidating: entriesIsLoading,
-	} = useTierlistEntries(username, service, type, token!);
+	} = useTierlistEntries(username, source, type, token!);
 	const isLoading = tiersIsLoading || entriesIsLoading;
 	const tiers = useMemo(() => tiersData ?? [], [tiersData]);
 	const entries = useMemo(() => entriesData ?? [], [entriesData]);

@@ -22,15 +22,15 @@ public class MediaController {
 	private final MediaLibraryService  mediaLibraryService;
 
 	/**
-	 * Fetch data for username, service and type.
+	 * Fetch data for username, source and type.
 	 *
 	 * @return mapped third-party data ordered by score descending
 	 */
-	@GetMapping("{username}/{service}/{type}")
+	@GetMapping("{username}/{source}/{type}")
 	public ResponseEntity<List<MediaEntryDTO>> fetch(@PathVariable String username,
-	                                                 @PathVariable MediaSource service,
+	                                                 @PathVariable MediaSource source,
 	                                                 @PathVariable MediaType type) {
-		return ResponseEntity.ok(mediaLibraryService.fetchLocal(username, service, type));
+		return ResponseEntity.ok(mediaLibraryService.fetchLocal(username, source, type));
 	}
 
 	/**

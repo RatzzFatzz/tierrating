@@ -8,7 +8,7 @@ export default function AuthAniList() {
 		<ProtectedRoute>
 			<Suspense>
 				<Oauth
-					service={"anilist"}
+					source={"anilist"}
 					authUrl={`https://anilist.co/api/v2/oauth/authorize?client_id=${CLIENT_ID_PLACEHOLDER}&redirect_uri=${REDIRECT_URL_PLACEHOLDER}/auth/anilist&response_type=code`}
 				></Oauth>
 			</Suspense>

@@ -28,27 +28,27 @@ import java.util.regex.Pattern;
 public class ThirdPartyInfoController {
 	private final ThirdPartyInfoFactory thirdPartyInfoFactory;
 	private final ThirdPartyConfig thirdPartyConfig;
-	private final Pattern configValidPattern = Pattern.compile("get(?<service>.*)");
+	private final Pattern configValidPattern = Pattern.compile("get(?<source>.*)");
 
-	@GetMapping("{service}")
-	public ResponseEntity<ThirdPartyInfoResponseDTO> info(@PathVariable MediaSource service) {
-		return ResponseEntity.ok(thirdPartyInfoFactory.getProvider(service).info());
+	@GetMapping("{source}")
+	public ResponseEntity<ThirdPartyInfoResponseDTO> info(@PathVariable MediaSource source) {
+		return ResponseEntity.ok(thirdPartyInfoFactory.getProvider(source).info());
 	}
 
-	@GetMapping("services")
-	public ResponseEntity<List<String>> getAvailableServices() throws InvocationTargetException, IllegalAccessException {
-		List<MediaSource> services = new ArrayList<>();
+	@GetMapping("sources")
+	public ResponseEntity<List<String>> getAvailableSources() throws InvocationTargetException, IllegalAccessException {
+		List<MediaSource> sources = new ArrayList<>();
 		Method[] methods = thirdPartyConfig.getClass().getMethods();
 		for (Method method : methods) {
 			if (Arrays.asList(method.getReturnType().getInterfaces()).contains(ThirdPartyServiceConfig.class)) {
-				ThirdPartyServiceConfig serviceConfig = (ThirdPartyServiceConfig) method.invoke(thirdPartyConfig);
+				ThirdPartyServiceConfig sourceConfig = (ThirdPartyServiceConfig) method.invoke(thirdPartyConfig);
 				Matcher matcher = configValidPattern.matcher(method.getName());
-				if (serviceConfig.isValid() && matcher.find()) {
-					services.add(MediaSource.from(matcher.group("service")));
+				if (sourceConfig.isValid() && matcher.find()) {
+					sources.add(MediaSource.from(matcher.group("source")));
 				}
 			}
 		}
-		services.remove(MediaSource.TMDB); // only cover image provider and should therefore not be included
-		return ResponseEntity.ok(services.stream().map(MediaSource::name).toList());
+		sources.remove(MediaSource.TMDB); // only cover image provider and should therefore not be included
+		return ResponseEntity.ok(sources.stream().map(MediaSource::name).toList());
 	}
 }
