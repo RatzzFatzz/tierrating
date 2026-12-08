@@ -21,13 +21,11 @@ const DEFAULT_COLORS = [
 export function TierConfigBody({
 	tiers,
 	setTiers,
-	decimals,
 	isLoading,
 	isMutating,
 }: {
 	tiers: EditableTier[];
 	setTiers: (tier: EditableTier[]) => void;
-	decimals: string;
 	isLoading: boolean;
 	isMutating: boolean;
 }) {
@@ -146,7 +144,7 @@ export function TierConfigBody({
 									type="number"
 									value={tier.score}
 									onChange={(e) => updateTier(tier.id, "score", formatNumberInput(e.target.value))}
-									step={decimals}
+									step="0.01"
 									max="10"
 									min="0"
 									placeholder="Score"
@@ -156,7 +154,7 @@ export function TierConfigBody({
 									type="number"
 									value={tier.adjustedScore}
 									onChange={(e) => updateTier(tier.id, "adjustedScore", formatNumberInput(e.target.value))}
-									step={decimals}
+									step="0.01"
 									max="10"
 									min="0"
 									placeholder="Adjusted Score"

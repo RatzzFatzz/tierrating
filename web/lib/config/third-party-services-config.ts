@@ -1,7 +1,6 @@
 export interface ThirdPartyServiceConfig {
 	id: string;
 	name: string;
-	scoreDecimal: string;
 	types: ThirdPartyServiceTypeConfig[];
 }
 
@@ -16,7 +15,6 @@ export const THIRD_PARTY_SERVICE_CONFIG: Record<ThirdPartyService, ThirdPartySer
 	ANILIST: {
 		id: "anilist",
 		name: "AniList",
-		scoreDecimal: "0.01",
 		types: [
 			{ id: "anime", name: "Anime" },
 			{ id: "manga", name: "Manga" },
@@ -25,7 +23,6 @@ export const THIRD_PARTY_SERVICE_CONFIG: Record<ThirdPartyService, ThirdPartySer
 	TRAKT: {
 		id: "trakt",
 		name: "Trakt",
-		scoreDecimal: "1.00",
 		types: [
 			{ id: "movies", name: "Movies" },
 			{ id: "tv-shows", name: "TV Shows" },
@@ -35,7 +32,6 @@ export const THIRD_PARTY_SERVICE_CONFIG: Record<ThirdPartyService, ThirdPartySer
 	STEAM: {
 		id: "steam",
 		name: "Steam",
-		scoreDecimal: "0.01",
 		types: [{ id: "games", name: "Games" }],
 	},
 } as const;

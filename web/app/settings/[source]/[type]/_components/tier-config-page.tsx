@@ -20,13 +20,11 @@ export default function TierConfigPage({
 	type,
 	serviceName,
 	typeName,
-	decimals,
 }: {
 	source: string;
 	type: string;
 	serviceName: string;
 	typeName: string;
-	decimals: string;
 }) {
 	const { user, token } = useAuth();
 	const { trigger: updateTiers, isMutating } = useTiersUpdate(source, type, token!);
@@ -78,7 +76,6 @@ export default function TierConfigPage({
 			<TierConfigBody
 				tiers={tiers}
 				setTiers={setTiers}
-				decimals={decimals}
 				isLoading={tiersData === undefined}
 				isMutating={isMutating}
 			/>

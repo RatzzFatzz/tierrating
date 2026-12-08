@@ -9,13 +9,5 @@ export default async function TierConfig({ params }: { params: Promise<{ source:
 
 	if (!service || !mediaType) notFound();
 
-	return (
-		<TierConfigPage
-			source={source}
-			type={type}
-			serviceName={service.name}
-			typeName={mediaType.name}
-			decimals={service.scoreDecimal}
-		/>
-	);
+	return <TierConfigPage source={source} type={type} serviceName={service.name} typeName={mediaType.name} />;
 }
