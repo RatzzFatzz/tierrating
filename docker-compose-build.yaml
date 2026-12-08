@@ -1,6 +1,6 @@
 name: tierrating
-services:
 
+services:
   server:
     build: api
     restart: unless-stopped

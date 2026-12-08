@@ -1,4 +1,5 @@
-name: tier-rating
+name: tierrating
+
 services:
   db:
     image: postgres
