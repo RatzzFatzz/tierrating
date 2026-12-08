@@ -1,7 +1,6 @@
 "use client";
 
 import { useAuth } from "@/contexts/auth-context";
-import { useState } from "react";
 import { LoadingDiv } from "@/components/loading-skeletons/loading-page";
 import MediaSourceLoginButton from "@/app/settings/_components/media-source-login-button";
 import MediaSourceConnection from "@/app/settings/_components/media-source-connection";
@@ -13,21 +12,19 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertCircleIcon } from "lucide-react";
 
 export default function MediaSourceConfig() {
-	const { user, token, logout } = useAuth();
-	const [isRemovingMediaSource, setIsRemovingMediaSource] = useState(false);
+	const { user, token } = useAuth();
 	const { data: userData, error: userError, isValidating: isValidatingUser, mutate: reloadUser } = useUser(user!, token!);
 	const { data: mediaSources, error: mediaSourcesError, isValidating: isValidatingMediaSources } = useMediaSources(token!);
-	const { trigger: removeConnection } = useRemoveMediaSource(user!, token!);
+	const { trigger: removeConnection, isMutating: isRemovingMediaSource } = useRemoveMediaSource(user!, token!);
 	const isValidating: boolean = (isValidatingUser || isValidatingMediaSources) && (!userData || !mediaSources);
 
-	const removeMediaSource = (source: string) => {
-		removeConnection({ source })
-			.then(() => {
-				reloadUser();
-			})
-			.catch((error) => {
-				toast.error(`Error occurred deleting ${source} connection. Please try again later.`);
-			});
+	const removeMediaSource = async (source: string) => {
+		try {
+			await removeConnection({ source });
+			await reloadUser();
+		} catch {
+			toast.error(`Error occurred deleting ${source} connection. Please try again later.`);
+		}
 	};
 
 	if (isValidating) return <LoadingDiv className={"min-h-30"} />;
@@ -52,7 +49,7 @@ export default function MediaSourceConfig() {
 				availableMediaSources.map((source) => (
 					<MediaSourceLoginButton
 						key={source.id}
-						title={`Connect ${source.name}`}
+						title={source.name}
 						path={`/auth/${source.id}`}
 						source={source.id}
 					/>
@@ -66,9 +63,7 @@ export default function MediaSourceConfig() {
 						types={source.types.map((type) => ({ id: type.id, title: type.name }))}
 						removeConnection={removeMediaSource}
 						isRemovingMediaSource={isRemovingMediaSource}
-						username={user!}
 						token={token}
-						logout={logout}
 					/>
 				))}
 		</div>

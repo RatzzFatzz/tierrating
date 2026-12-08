@@ -1,17 +1,20 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import Image from "next/image";
-import React from "react";
 
 export default function MediaSourceLoginButton({ title, path, source }: { title: string; path: string; source: string }) {
 	return (
-		<Link key={source} href={path} className="block w-full">
-			<Button variant="outline" className={`cursor-pointer w-full rounded-full`}>
-				<div className="relative w-5 h-5 mr-auto">
-					<Image src={`/icons/${source}.svg`} alt={`${source} icon`} fill={true} />
+		<Card className="gap-0 py-0">
+			<CardContent className="flex items-center gap-3 px-4 py-3">
+				<div className="relative size-7 shrink-0">
+					<Image src={`/icons/${source}.svg`} alt={`${title} icon`} fill={true} />
 				</div>
-				<div className="text-center absolute">{title}</div>
-			</Button>
-		</Link>
+				<div className="min-w-0 flex-1 font-bold">{title}</div>
+				<Button variant="secondary" asChild>
+					<Link href={path}>Connect</Link>
+				</Button>
+			</CardContent>
+		</Card>
 	);
 }

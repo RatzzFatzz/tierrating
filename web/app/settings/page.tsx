@@ -6,7 +6,7 @@ import MediaSourceConfig from "@/app/settings/_components/media-source-config";
 export default function Settings() {
 	return (
 		<div className={"flex flex-wrap items-start justify-center gap-4 w-full min-w-4/5 pr-4 pl-4"}>
-			<Card className={"max-w-120 w-full"}>
+			<Card className={"max-w-3xl w-full"}>
 				<CardHeader>Connect Media Source</CardHeader>
 				<CardContent>
 					<MediaSourceConfig />
