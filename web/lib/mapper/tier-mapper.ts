@@ -1,4 +1,5 @@
 import { MediaState, Tier, TierlistEntry } from "@/types/types";
+import { getMediaSourceConfig } from "@/lib/config/media-source-config";
 
 export interface StatusBucket {
 	id: string;
@@ -7,33 +8,40 @@ export interface StatusBucket {
 	color: string;
 }
 
+// Canonical definition of all status buckets: label and color
 export const STATUS_BUCKETS: StatusBucket[] = [
 	{ id: "status:IN_PROGRESS", state: "IN_PROGRESS", label: "In Progress", color: "#7FDF7F" },
-	{ id: "status:OWNED", state: "OWNED", label: "Owned", color: "#E6E6E6" },
 	{ id: "status:PLANNING", state: "PLANNING", label: "Planning", color: "#7FBFFF" },
 	{ id: "status:PAUSED", state: "PAUSED", label: "Paused", color: "#FFDF7F" },
 	{ id: "status:DROPPED", state: "DROPPED", label: "Dropped", color: "#FF7F7F" },
+	{ id: "status:OWNED", state: "OWNED", label: "Owned", color: "#E6E6E6" },
 ];
 
-const STATUS_BUCKET_IDS_BY_STATE = new Map<MediaState, string>(STATUS_BUCKETS.map((bucket) => [bucket.state, bucket.id]));
-
-export function isStatusBucketState(state: MediaState | null): state is MediaState {
-	return state != null && STATUS_BUCKET_IDS_BY_STATE.has(state);
+// The per-source config defines which buckets exist and in which order they are displayed
+export function getStatusBuckets(source: string): StatusBucket[] {
+	const states = getMediaSourceConfig(source)?.statusBuckets;
+	if (!states) return STATUS_BUCKETS;
+	return states.map((state) => STATUS_BUCKETS.find((bucket) => bucket.state === state)!);
 }
 
 /**
  * Groups entries into their buckets. Rated tiers contain all entries without a status bucket state
- * (e.g. completed or stateless entries), everything else is grouped by its status.
- * Status buckets are only added to the map when they contain entries.
+ * (e.g. completed entries or entries with a state the source doesn't support), everything else is
+ * grouped by its status. Status buckets are only added to the map when they contain entries.
  */
-export function assignBucketsAndGroupEntries(tiers: Tier[], entries: TierlistEntry[]): Map<string, TierlistEntry[]> {
+export function assignBucketsAndGroupEntries(
+	tiers: Tier[],
+	entries: TierlistEntry[],
+	statusBuckets: StatusBucket[]
+): Map<string, TierlistEntry[]> {
+	const bucketIdByState = new Map(statusBuckets.map((bucket) => [bucket.state, bucket.id]));
 	const entriesByBucket = new Map<string, TierlistEntry[]>();
 	tiers.forEach((tier) => entriesByBucket.set(tier.name, []));
 
 	const ratedEntries: TierlistEntry[] = [];
 	entries.forEach((entry) => {
-		if (isStatusBucketState(entry.state)) {
-			const bucketId = STATUS_BUCKET_IDS_BY_STATE.get(entry.state)!;
+		const bucketId = entry.state ? bucketIdByState.get(entry.state) : undefined;
+		if (bucketId) {
 			const bucketEntries = entriesByBucket.get(bucketId) ?? [];
 			bucketEntries.push(entry);
 			entriesByBucket.set(bucketId, bucketEntries);
@@ -44,7 +52,7 @@ export function assignBucketsAndGroupEntries(tiers: Tier[], entries: TierlistEnt
 
 	assignTiersAndGroupEntriesByTier(tiers, ratedEntries).forEach((tierEntries, tierName) => entriesByBucket.set(tierName, tierEntries));
 
-	STATUS_BUCKETS.forEach((bucket) => {
+	statusBuckets.forEach((bucket) => {
 		const bucketEntries = entriesByBucket.get(bucket.id);
 		if (bucketEntries) entriesByBucket.set(bucket.id, bucketEntries.sort(sortByName));
 	});

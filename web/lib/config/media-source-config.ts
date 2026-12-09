@@ -1,7 +1,10 @@
+import { MediaState } from "@/types/types";
+
 export interface MediaSourceConfig {
 	id: string;
 	name: string;
 	types: MediaSourceTypeConfig[];
+	statusBuckets: MediaState[];
 }
 
 export interface MediaSourceTypeConfig {
@@ -19,6 +22,7 @@ export const MEDIA_SOURCE_CONFIG: Record<MediaSource, MediaSourceConfig> = {
 			{ id: "anime", name: "Anime" },
 			{ id: "manga", name: "Manga" },
 		],
+		statusBuckets: ["IN_PROGRESS", "PLANNING", "PAUSED", "DROPPED"],
 	},
 	TRAKT: {
 		id: "trakt",
@@ -28,11 +32,13 @@ export const MEDIA_SOURCE_CONFIG: Record<MediaSource, MediaSourceConfig> = {
 			{ id: "tv-shows", name: "TV Shows" },
 			{ id: "tv-show-seasons", name: "TV Shows - Seasons" },
 		],
+		statusBuckets: ["IN_PROGRESS", "PLANNING", "PAUSED", "DROPPED"],
 	},
 	STEAM: {
 		id: "steam",
 		name: "Steam",
 		types: [{ id: "games", name: "Games" }],
+		statusBuckets: ["IN_PROGRESS", "PLANNING", "PAUSED", "DROPPED", "OWNED"],
 	},
 } as const;
 

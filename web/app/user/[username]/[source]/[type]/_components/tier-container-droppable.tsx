@@ -46,7 +46,6 @@ export default function TierContainerDroppable({
 				isDropTarget ? `ring-2 ring-accent` : "",
 				classNames
 			)}
-			style={{ minHeight: "80px" }}
 		>
 			<div
 				className={"flex items-center justify-center w-16 py-2 text-shadow-white font-bold text-xl [container-type:size]"}
@@ -56,7 +55,8 @@ export default function TierContainerDroppable({
 					{label}
 				</span>
 			</div>
-			<div className={"min-h-16 bg-background/50 p-2 flex flex-wrap gap-2"}>{children}</div>
+			{/* min-h-40 equals the height of a row with a single entry (entry h-36 + p-2), so empty rows match filled ones */}
+			<div className={"min-h-40 bg-background/50 p-2 flex flex-wrap gap-2"}>{children}</div>
 		</div>
 	);
 }
