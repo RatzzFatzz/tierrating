@@ -127,12 +127,13 @@ export default function TierList({
 
 	return (
 		<DragDropProvider onDragEnd={onDragEnd}>
-			{tiers.map((tier) => (
+			{tiers.map((tier, index) => (
 				<TierContainerDroppable
 					key={tier.name}
 					id={tier.name}
 					label={tier.name}
 					color={tier.color}
+					classNames={(index == 0 ? "rounded-t-2xl" : "") + (index == tiers.length - 1 ? "rounded-b-2xl" : "")}
 					disabled={!modificationEnabled || syncStatus?.current != null}
 				>
 					{entriesByTierName.get(tier.name)!.map((entry) => (

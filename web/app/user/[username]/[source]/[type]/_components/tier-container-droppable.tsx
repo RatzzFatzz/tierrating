@@ -8,12 +8,14 @@ export default function TierContainerDroppable({
 	label,
 	color,
 	disabled,
+	classNames
 }: {
 	children: React.ReactNode;
 	id: string;
 	label: string;
 	color: string;
 	disabled: boolean;
+	classNames: string;
 }) {
 	const { ref, isDropTarget } = useDroppable({
 		id: id,
@@ -24,9 +26,10 @@ export default function TierContainerDroppable({
 		<div
 			ref={ref}
 			className={cn(
-				"grid grid-cols-[auto_1fr] mb-1",
-				"overflow-hidden border border-border/60 rounded-2xl bg-card/60 backdrop-blur-sm",
-				isDropTarget ? `ring-2 ring-accent` : ""
+				"grid grid-cols-[auto_1fr]",
+				"overflow-hidden border border-border/60 bg-card/60 backdrop-blur-sm",
+				isDropTarget ? `ring-2 ring-accent` : "",
+				classNames
 			)}
 			style={{ minHeight: "80px" }}
 		>
