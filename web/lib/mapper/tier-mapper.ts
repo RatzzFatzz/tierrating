@@ -1,4 +1,63 @@
-import { Tier, TierlistEntry } from "@/types/types";
+import { MediaState, Tier, TierlistEntry } from "@/types/types";
+
+export interface StatusBucket {
+	id: string;
+	state: MediaState;
+	label: string;
+	color: string;
+}
+
+export const STATUS_BUCKETS: StatusBucket[] = [
+	{ id: "status:IN_PROGRESS", state: "IN_PROGRESS", label: "In Progress", color: "#7FDF7F" },
+	{ id: "status:OWNED", state: "OWNED", label: "Owned", color: "#E6E6E6" },
+	{ id: "status:PLANNING", state: "PLANNING", label: "Planning", color: "#7FBFFF" },
+	{ id: "status:PAUSED", state: "PAUSED", label: "Paused", color: "#FFDF7F" },
+	{ id: "status:DROPPED", state: "DROPPED", label: "Dropped", color: "#FF7F7F" },
+];
+
+const STATUS_BUCKET_IDS_BY_STATE = new Map<MediaState, string>(STATUS_BUCKETS.map((bucket) => [bucket.state, bucket.id]));
+
+export function isStatusBucketState(state: MediaState | null): state is MediaState {
+	return state != null && STATUS_BUCKET_IDS_BY_STATE.has(state);
+}
+
+/**
+ * Groups entries into their buckets. Rated tiers contain all entries without a status bucket state
+ * (e.g. completed or stateless entries), everything else is grouped by its status.
+ * Status buckets are only added to the map when they contain entries.
+ */
+export function assignBucketsAndGroupEntries(tiers: Tier[], entries: TierlistEntry[]): Map<string, TierlistEntry[]> {
+	const entriesByBucket = new Map<string, TierlistEntry[]>();
+	tiers.forEach((tier) => entriesByBucket.set(tier.name, []));
+
+	const ratedEntries: TierlistEntry[] = [];
+	entries.forEach((entry) => {
+		if (isStatusBucketState(entry.state)) {
+			const bucketId = STATUS_BUCKET_IDS_BY_STATE.get(entry.state)!;
+			const bucketEntries = entriesByBucket.get(bucketId) ?? [];
+			bucketEntries.push(entry);
+			entriesByBucket.set(bucketId, bucketEntries);
+		} else {
+			ratedEntries.push(entry);
+		}
+	});
+
+	assignTiersAndGroupEntriesByTier(tiers, ratedEntries).forEach((tierEntries, tierName) => entriesByBucket.set(tierName, tierEntries));
+
+	STATUS_BUCKETS.forEach((bucket) => {
+		const bucketEntries = entriesByBucket.get(bucket.id);
+		if (bucketEntries) entriesByBucket.set(bucket.id, bucketEntries.sort(sortByName));
+	});
+
+	return entriesByBucket;
+}
+
+export function findBucketIdOfEntry(entriesByBucket: Map<string, TierlistEntry[]>, entryId: string): string | undefined {
+	for (const [bucketId, bucketEntries] of entriesByBucket) {
+		if (bucketEntries.some((entry) => entry.id === entryId)) return bucketId;
+	}
+	return undefined;
+}
 
 export function assignTiersAndGroupEntriesByTier(tiers: Tier[], entries: TierlistEntry[]): Map<string, TierlistEntry[]> {
 	if (!tiers || tiers.length <= 0 || !entries || entries.length <= 0) return new Map<string, TierlistEntry[]>();

@@ -8,7 +8,7 @@ export default function TierContainerDroppable({
 	label,
 	color,
 	disabled,
-	classNames
+	classNames,
 }: {
 	children: React.ReactNode;
 	id: string;
@@ -22,6 +22,21 @@ export default function TierContainerDroppable({
 		disabled: disabled,
 	});
 
+	const labelRef = React.useRef<HTMLSpanElement>(null);
+	const [isLabelRotated, setIsLabelRotated] = React.useState(false);
+
+	React.useLayoutEffect(() => {
+		const labelElement = labelRef.current;
+		const labelContainer = labelElement?.parentElement;
+		if (!labelElement || !labelContainer) return;
+
+		// Rotate labels that don't fit into the label column (e.g. long tier names or status buckets)
+		const measureLabel = () => setIsLabelRotated(labelElement.scrollWidth > labelContainer.clientWidth);
+		measureLabel();
+		// Re-measure once the webfont is loaded, as fallback font metrics can differ
+		document.fonts.ready.then(measureLabel);
+	}, [label]);
+
 	return (
 		<div
 			ref={ref}
@@ -34,10 +49,12 @@ export default function TierContainerDroppable({
 			style={{ minHeight: "80px" }}
 		>
 			<div
-				className={"flex items-center justify-center w-16 text-shadow-white font-bold text-xl line-clamp-1 truncate"}
+				className={"flex items-center justify-center w-16 py-2 text-shadow-white font-bold text-xl [container-type:size]"}
 				style={{ backgroundColor: `${color}` }}
 			>
-				{label}
+				<span ref={labelRef} className={cn("shrink-0 whitespace-nowrap", isLabelRotated && "-rotate-90 truncate max-w-[100cqh]")}>
+					{label}
+				</span>
 			</div>
 			<div className={"min-h-16 bg-background/50 p-2 flex flex-wrap gap-2"}>{children}</div>
 		</div>

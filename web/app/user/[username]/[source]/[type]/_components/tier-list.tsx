@@ -1,11 +1,11 @@
 "use client";
 
 import React, { startTransition, useEffect, useMemo, useState } from "react";
-import { Tier, TierlistEntry } from "@/types/types";
+import { MediaState, TierlistEntry } from "@/types/types";
 import { TierlistEntrySkeleton } from "@/components/loading-skeletons/tier-container-skeleton";
 import { TierlistEntryCard, TierlistEntryDraggable } from "@/app/user/[username]/[source]/[type]/_components/tierlist-entry-draggable";
 import { DragDropProvider, DragOverlay } from "@dnd-kit/react";
-import { assignTiersAndGroupEntriesByTier, groupBySingle, sortByName } from "@/lib/mapper/tier-mapper";
+import { assignBucketsAndGroupEntries, findBucketIdOfEntry, groupBySingle, sortByName, STATUS_BUCKETS } from "@/lib/mapper/tier-mapper";
 import TierContainerDroppable from "@/app/user/[username]/[source]/[type]/_components/tier-container-droppable";
 import { toast } from "sonner";
 import { useTiers } from "@/lib/services/tierlist-service";
@@ -50,61 +50,61 @@ export default function TierList({
 	const tiersByName = useMemo(() => groupBySingle(tiers, (tier) => tier.name), [tiers]);
 	const entriesById = useMemo(() => groupBySingle(entries, (entry) => entry.id), [entries]);
 
-	const initialEntriesByTierName = useMemo(() => assignTiersAndGroupEntriesByTier(tiers, entries), [tiers, entries]);
-	const [entriesByTierName, setEntriesByTierName] = useState<Map<string, TierlistEntry[]>>(new Map()); // mutated by user
-	const mappingCompleted = entriesByTierName.size > 0;
+	const initialEntriesByBucketId = useMemo(() => assignBucketsAndGroupEntries(tiers, entries), [tiers, entries]);
+	const [entriesByBucketId, setEntriesByBucketId] = useState<Map<string, TierlistEntry[]>>(new Map()); // mutated by user
+	const mappingCompleted = entriesByBucketId.size > 0;
 
 	useEffect(() => {
 		queueMicrotask(() => {
-			setEntriesByTierName(initialEntriesByTierName);
+			setEntriesByBucketId(initialEntriesByBucketId);
 		});
-	}, [initialEntriesByTierName]);
+	}, [initialEntriesByBucketId]);
 
 	const onDragEnd = async (event: { canceled: any; operation: { source: any; target: any } }) => {
 		if (event.canceled) return;
 
-		if (!entriesByTierName || !tiersByName || !entriesById) {
+		if (!entriesByBucketId || !tiersByName || !entriesById) {
 			toast.error("Error occurred. Please refresh the page!");
 			return;
 		}
 
 		const { source, target } = event.operation;
-		const entryToChange = entriesById.get(source.id)!;
-		const sourceTier = entryToChange.tier!;
-		const targetTier = tiersByName.get(target.id)!;
+		const entryToChange = entriesById.get(source.id);
+		const targetTier = tiersByName.get(target.id);
+		const targetStatusBucket = STATUS_BUCKETS.find((bucket) => bucket.id === target.id);
+		if (!entryToChange || (!targetTier && !targetStatusBucket)) return;
 
-		if (!(entryToChange.tier && targetTier.name)) return;
-		if (entryToChange.tier === targetTier) return; // entry already in desired tier
+		const sourceBucketId = findBucketIdOfEntry(entriesByBucketId, entryToChange.id);
+		if (!sourceBucketId || sourceBucketId === target.id) return; // entry already in desired bucket
 
-		updateEntry(entryToChange, targetTier, sourceTier);
+		// Rated tiers set the score of the tier, status buckets clear the score and only change the state
+		const targetState: MediaState = targetTier ? "COMPLETED" : targetStatusBucket!.state;
+		const updatedEntry: TierlistEntry = targetTier
+			? { ...entryToChange, tier: targetTier, score: targetTier.adjustedScore, state: targetState }
+			: { ...entryToChange, tier: undefined, score: 0, state: targetState };
+
+		updateEntry(sourceBucketId, target.id, updatedEntry);
 
 		startTransition(() => {
-			// TODO: make state variable
-			pushEntryUpdate({ id: entryToChange.id, score: targetTier.adjustedScore, state: entryToChange.state }).catch((error) => {
+			pushEntryUpdate({ id: entryToChange.id, score: updatedEntry.score, state: targetState }).catch((error) => {
 				toast.error(`Couldn't update ${entryToChange.title}. Reverted change.\n Error: ${error.message}`);
-				updateEntry(entryToChange, sourceTier!, targetTier);
+				updateEntry(target.id, sourceBucketId, entryToChange);
 			});
 		});
 	};
 
-	const updateEntry = (entryToChange: TierlistEntry, targetTier: Tier, sourceTier: Tier) => {
-		console.debug(`${entryToChange.title}: ${sourceTier.name} -> ${targetTier.name}`);
+	const updateEntry = (sourceBucketId: string, targetBucketId: string, updatedEntry: TierlistEntry) => {
+		console.debug(`${updatedEntry.title}: ${sourceBucketId} -> ${targetBucketId}`);
 
-		const updatedEntry = {
-			...entryToChange,
-			tier: targetTier,
-			score: targetTier.adjustedScore,
-		};
-
-		setEntriesByTierName((prevMap) => {
+		setEntriesByBucketId((prevMap) => {
 			const newMap = new Map(prevMap);
-			if (sourceTier.name !== targetTier.name) {
-				// add entryToChange to new tier
-				const targetEntries = [...newMap.get(targetTier.name)!, updatedEntry].sort(sortByName);
-				newMap.set(targetTier.name, targetEntries);
-				// remove entryToChange from its current tier
-				const updatedEntries = [...newMap.get(sourceTier.name)!.filter((entry) => entry.id !== entryToChange.id)];
-				newMap.set(sourceTier.name, updatedEntries);
+			if (sourceBucketId !== targetBucketId) {
+				// add entry to new bucket
+				const targetEntries = [...newMap.get(targetBucketId)!, updatedEntry].sort(sortByName);
+				newMap.set(targetBucketId, targetEntries);
+				// remove entry from its current bucket
+				const updatedEntries = [...newMap.get(sourceBucketId)!.filter((entry) => entry.id !== updatedEntry.id)];
+				newMap.set(sourceBucketId, updatedEntries);
 				// update element to avoid stale data
 				entriesById.set(updatedEntry.id, updatedEntry);
 			}
@@ -125,26 +125,35 @@ export default function TierList({
 		return tiers.map((tier) => <TierlistEntrySkeleton key={tier.name} color={tier.color} label={tier.name} />);
 	}
 
+	const bucketHasEntries = (bucketId: string) => (entriesByBucketId.get(bucketId)?.length ?? 0) > 0;
+	const dragDisabled = !modificationEnabled || syncStatus?.current != null;
+	// Status buckets are only rendered when they contain entries, so empty ones can't be drop targets (yet)
+	const statusBuckets = STATUS_BUCKETS.filter((bucket) => bucketHasEntries(bucket.id));
+
+	const renderBucket = (bucket: { id: string; label: string; color: string }, classNames: string) => (
+		<TierContainerDroppable
+			key={bucket.id}
+			id={bucket.id}
+			label={bucket.label}
+			color={bucket.color}
+			classNames={classNames}
+			disabled={dragDisabled}
+		>
+			{(entriesByBucketId.get(bucket.id) ?? []).map((entry) => (
+				<TierlistEntryDraggable key={entry.id} entry={entry} disabled={dragDisabled} />
+			))}
+		</TierContainerDroppable>
+	);
+
 	return (
 		<DragDropProvider onDragEnd={onDragEnd}>
-			{tiers.map((tier, index) => (
-				<TierContainerDroppable
-					key={tier.name}
-					id={tier.name}
-					label={tier.name}
-					color={tier.color}
-					classNames={(index == 0 ? "rounded-t-2xl" : "") + (index == tiers.length - 1 ? "rounded-b-2xl" : "")}
-					disabled={!modificationEnabled || syncStatus?.current != null}
-				>
-					{entriesByTierName.get(tier.name)!.map((entry) => (
-						<TierlistEntryDraggable
-							key={entry.id}
-							entry={entry}
-							disabled={!modificationEnabled || syncStatus?.current != null}
-						/>
-					))}
-				</TierContainerDroppable>
-			))}
+			{tiers.map((tier, index) =>
+				renderBucket(
+					{ id: tier.name, label: tier.name, color: tier.color },
+					(index == 0 ? "rounded-t-2xl " : "") + (index == tiers.length - 1 ? "rounded-b-2xl" : "")
+				)
+			)}
+			{statusBuckets.map((bucket) => renderBucket(bucket, "rounded-2xl mt-2"))}
 			<DragOverlay>
 				{(source) => (
 					// @ts-expect-error - Type mismatch in drag overlay source data

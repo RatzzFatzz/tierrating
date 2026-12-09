@@ -1,10 +1,12 @@
+export type MediaState = "COMPLETED" | "IN_PROGRESS" | "PLANNING" | "DROPPED" | "PAUSED" | "OWNED";
+
 export interface TierlistEntry {
 	id: string;
 	score: number;
 	title: string;
 	cover: string;
-	tier: Tier;
-	state: string;
+	tier?: Tier;
+	state: MediaState | null;
 	index: number;
 }
 
