@@ -27,10 +27,10 @@ export default function TierListPage({
 	const modificationEnabled: boolean = user == username;
 
 	return (
-		<div className={cn("max-w-full px-4")}>
-			<div className={"grid grid-cols-2 2xl:w-[1514px] m-auto"}>
-				<h1 className="text-3xl font-bold mb-6">{title}</h1>
-				<div className={"w-full flex justify-end items-end pb-2"}>
+		<div className={cn(" flex flex-col max-w-full px-4 gap-2")}>
+			<div className={"2xl:w-[1514px] m-auto flex flex-col gap-2"}>
+				<h1 className="text-3xl font-bold">{title}</h1>
+				<div className={"w-full flex justify-end items-end"}>
 					<ButtonGroup>
 						{modificationEnabled && (
 							<PushPullButtonGroup source={source} type={type} />
